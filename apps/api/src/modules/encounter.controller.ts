@@ -1,4 +1,4 @@
-import { Request, Response } from 'express';
+import { Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma';
 import { AuthRequest } from '../middleware/auth.middleware';
@@ -23,7 +23,6 @@ export const createEncounter = async (req: AuthRequest, res: Response) => {
   try {
     const data = createEncounterSchema.parse(req.body);
 
-    // 1. Get the appointment to find patient and doctor
     const appointment = await prisma.appointment.findUnique({
       where: { id: data.appointmentId },
     });
@@ -32,7 +31,6 @@ export const createEncounter = async (req: AuthRequest, res: Response) => {
       return res.status(404).json({ status: 'error', message: 'Appointment not found' });
     }
 
-    // 2. Create Encounter, Diagnosis, and Prescription in a transaction
     const result = await prisma.$transaction(async (tx) => {
       const encounter = await tx.encounter.create({
         data: {
@@ -61,7 +59,6 @@ export const createEncounter = async (req: AuthRequest, res: Response) => {
         },
       });
 
-      // 3. Mark appointment as completed
       await tx.appointment.update({
         where: { id: data.appointmentId },
         data: { status: 'COMPLETED' },
@@ -70,7 +67,6 @@ export const createEncounter = async (req: AuthRequest, res: Response) => {
       return encounter;
     });
 
-    // AUDIT LOG
     await createAuditLog(req, req.user!.userId, 'CREATE_ENCOUNTER', 'Encounter', result.id);
 
     res.status(201).json({
@@ -88,15 +84,13 @@ export const createEncounter = async (req: AuthRequest, res: Response) => {
   }
 };
 
-
-// Get Patient's Full Medical History (For Doctor)
 export const getPatientHistory = async (req: AuthRequest, res: Response) => {
   try {
-    const patientId = req.params.patientId;
+    // Yahan Type Casting (as string) add ki gayi hai
+    const patientId = req.params.patientId as string;
 
-    // 1. Fetch Encounters, Diagnoses, Prescriptions for this patient
     const encounters = await prisma.encounter.findMany({
-      where: { patientId },
+      where: { patientId: patientId }, // Yahan bhi string pass ho rahi hai
       include: {
         diagnoses: true,
         prescriptions: true,
@@ -105,7 +99,6 @@ export const getPatientHistory = async (req: AuthRequest, res: Response) => {
       orderBy: { createdAt: 'desc' },
     });
 
-    // 2. AUDIT LOG: Record that this doctor viewed this patient's history
     await createAuditLog(
       req,
       req.user!.userId,

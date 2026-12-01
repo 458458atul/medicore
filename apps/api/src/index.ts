@@ -1,26 +1,16 @@
-import { bookAppointment, getAllAppointments, getMyAppointments } from './modules/appointment.controller';
-import { bookAppointment, getAllAppointments } from './modules/appointment.controller';
 import express, { Request, Response } from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+
+// Controllers
 import { registerPatient, getMyProfile } from './modules/patient.controller';
 import { login } from './modules/auth.controller';
 import { authenticate, authorize } from './middleware/auth.middleware';
 import { createDepartment, registerDoctor } from './modules/admin.controller';
-import { bookAppointment } from './modules/appointment.controller';
-
-import { createInvoice } from './modules/billing.controller';
-
-
-import { createLabOrder, getLabOrders, getFhirPatient, submitLabResult } from './modules/lab.controller';
-
-import { createEncounter } from './modules/encounter.controller';
-
-import { createLabOrder, getLabOrders, getFhirPatient } from './modules/lab.controller';
-
-import { createEncounter, getPatientHistory } from './modules/encounter.controller';
-
 import { bookAppointment, getAllAppointments, getMyAppointments, getDoctorAppointments } from './modules/appointment.controller';
+import { createEncounter, getPatientHistory } from './modules/encounter.controller';
+import { createLabOrder, getLabOrders, getFhirPatient, submitLabResult } from './modules/lab.controller';
+import { createInvoice } from './modules/billing.controller';
 
 dotenv.config();
 
@@ -40,49 +30,37 @@ app.get('/api/v1/health', (req: Request, res: Response) => {
   });
 });
 
-app.get('/api/v1/appointments', authenticate, authorize('ADMIN', 'RECEPTIONIST', 'DOCTOR'), getAllAppointments);
-
-app.get('/api/v1/appointments/me', authenticate, authorize('PATIENT'), getMyAppointments);
-
-
-// Lab & FHIR Routes
-app.post('/api/v1/lab-orders', authenticate, authorize('DOCTOR'), createLabOrder);
-app.get('/api/v1/lab-orders', authenticate, authorize('LAB_TECHNICIAN', 'DOCTOR', 'ADMIN'), getLabOrders);
-app.get('/api/v1/fhir/Patient/:id', authenticate, getFhirPatient); // FHIR standard
-
-
-app.post('/api/v1/invoices', authenticate, authorize('BILLING_OFFICER', 'ADMIN'), createInvoice);
-
-
-
 // Public Routes
 app.post('/api/v1/patients/register', registerPatient);
 app.post('/api/v1/auth/login', login);
 
-// Protected Routes
+// Protected Patient Routes
 app.get('/api/v1/patients/me', authenticate, authorize('PATIENT'), getMyProfile);
-
-
-
+app.get('/api/v1/appointments/me', authenticate, authorize('PATIENT'), getMyAppointments);
 app.get('/api/v1/patients/:patientId/history', authenticate, authorize('DOCTOR'), getPatientHistory);
-
-
-app.get('/api/v1/appointments/doctor', authenticate, authorize('DOCTOR'), getDoctorAppointments);
-
 
 // Admin Routes
 app.post('/api/v1/departments', authenticate, authorize('ADMIN'), createDepartment);
 app.post('/api/v1/doctors/register', authenticate, authorize('ADMIN'), registerDoctor);
 
+// Appointment Routes
+app.post('/api/v1/appointments', authenticate, authorize('ADMIN', 'RECEPTIONIST'), bookAppointment);
+app.get('/api/v1/appointments', authenticate, authorize('ADMIN', 'RECEPTIONIST'), getAllAppointments);
+app.get('/api/v1/appointments/doctor', authenticate, authorize('DOCTOR'), getDoctorAppointments);
 
-
-app.post('/api/v1/lab-results', authenticate, authorize('LAB_TECHNICIAN'), submitLabResult);
-
-
+// Clinical Routes
 app.post('/api/v1/encounters', authenticate, authorize('DOCTOR'), createEncounter);
 
-// Appointment Routes (Only Receptionist or Admin can book)
-app.post('/api/v1/appointments', authenticate, authorize('ADMIN', 'RECEPTIONIST'), bookAppointment);
+// Lab Routes
+app.post('/api/v1/lab-orders', authenticate, authorize('DOCTOR'), createLabOrder);
+app.get('/api/v1/lab-orders', authenticate, authorize('LAB_TECHNICIAN', 'DOCTOR', 'ADMIN'), getLabOrders);
+app.post('/api/v1/lab-results', authenticate, authorize('LAB_TECHNICIAN'), submitLabResult);
+
+// Billing Route
+app.post('/api/v1/invoices', authenticate, authorize('BILLING_OFFICER', 'ADMIN'), createInvoice);
+
+// FHIR Route
+app.get('/api/v1/fhir/Patient/:id', authenticate, getFhirPatient);
 
 // 404 Handler
 app.use((req: Request, res: Response) => {
