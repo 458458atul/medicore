@@ -78,7 +78,7 @@ app.use((req: Request, res: Response) => {
 });
 
 // Start Server
-app.listen(PORT, () => {
+app.listen(PORT,'0.0.0.0', () => {
   console.log(`🚀 MediCore API Server running on http://localhost:${PORT}`);
   console.log(`📚 API Docs available at http://localhost:${PORT}/docs`);
   console.log(`🏥 Health check: http://localhost:${PORT}/api/v1/health`);
