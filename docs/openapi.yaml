@@ -1,0 +1,97 @@
+openapi: 3.0.0
+info:
+  title: MediCore API
+  version: 1.0.0
+  description: Hospital Management Platform API
+servers:
+  - url: http://localhost:5000/api/v1
+    description: Local Development Server
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: API is running
+
+  /auth/login:
+    post:
+      summary: User Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: { type: string }
+                password: { type: string }
+      responses:
+        '200':
+          description: Login successful, returns JWT token
+
+  /patients/register:
+    post:
+      summary: Register a new patient
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: { type: string }
+                password: { type: string }
+                firstName: { type: string }
+                lastName: { type: string }
+                dateOfBirth: { type: string, format: date }
+                gender: { type: string }
+                phone: { type: string }
+      responses:
+        '201':
+          description: Patient registered
+
+  /appointments:
+    post:
+      summary: Book an appointment (Admin/Receptionist)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                patientId: { type: string }
+                doctorId: { type: string }
+                startTime: { type: string, format: date-time }
+                endTime: { type: string, format: date-time }
+                reason: { type: string }
+      responses:
+        '201':
+          description: Appointment booked
+        '409':
+          description: Overlapping appointment detected
+
+  /fhir/Patient/{id}:
+    get:
+      summary: Get FHIR Patient Resource
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: FHIR JSON response

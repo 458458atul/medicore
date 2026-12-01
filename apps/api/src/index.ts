@@ -1,6 +1,9 @@
 import express, { Request, Response } from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import swaggerUi from 'swagger-ui-express';
+import YAML from 'yamljs';
+import path from 'path';
 
 // Controllers
 import { registerPatient, getMyProfile } from './modules/patient.controller';
@@ -20,6 +23,10 @@ const PORT = process.env.API_PORT || 5000;
 // Middleware
 app.use(cors());
 app.use(express.json());
+
+// Swagger API Documentation (Route: /docs)
+const swaggerDocument = YAML.load(path.join(__dirname, '../../../docs/openapi.yaml'));
+app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 // Health Check Route
 app.get('/api/v1/health', (req: Request, res: Response) => {
@@ -73,5 +80,6 @@ app.use((req: Request, res: Response) => {
 // Start Server
 app.listen(PORT, () => {
   console.log(`🚀 MediCore API Server running on http://localhost:${PORT}`);
+  console.log(`📚 API Docs available at http://localhost:${PORT}/docs`);
   console.log(`🏥 Health check: http://localhost:${PORT}/api/v1/health`);
 });
