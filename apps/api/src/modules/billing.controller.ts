@@ -1,7 +1,6 @@
-import { Response } from 'express';
+import { Request, Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma';
-import { AuthRequest } from '../middleware/auth.middleware';
 
 const createInvoiceSchema = z.object({
   patientId: z.string().uuid(),
@@ -9,7 +8,7 @@ const createInvoiceSchema = z.object({
   totalAmount: z.number().positive(),
 });
 
-export const createInvoice = async (req: AuthRequest, res: Response) => {
+export const createInvoice = async (req: Request, res: Response) => {
   try {
     const data = createInvoiceSchema.parse(req.body);
     const invoice = await prisma.invoice.create({
