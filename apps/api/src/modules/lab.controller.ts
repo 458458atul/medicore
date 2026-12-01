@@ -1,7 +1,6 @@
-import { Response } from 'express';
+import { Request, Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma';
-import { AuthRequest } from '../middleware/auth.middleware';
 import { createAuditLog } from '../lib/audit';
 
 const createLabOrderSchema = z.object({
@@ -9,21 +8,17 @@ const createLabOrderSchema = z.object({
   testName: z.string().min(2, "Test name required"),
 });
 
-export const createLabOrder = async (req: AuthRequest, res: Response) => {
+export const createLabOrder = async (req: Request, res: Response) => {
   try {
     const data = createLabOrderSchema.parse(req.body);
     const encounter = await prisma.encounter.findUnique({ where: { id: data.encounterId } });
     if (!encounter) return res.status(404).json({ status: 'error', message: 'Encounter not found' });
 
     const labOrder = await prisma.labOrder.create({
-      data: {
-        encounterId: data.encounterId,
-        testName: data.testName,
-        status: 'PENDING',
-      },
+      data: { encounterId: data.encounterId, testName: data.testName, status: 'PENDING' },
     });
 
-    await createAuditLog(req, req.user!.userId, 'CREATE_LAB_ORDER', 'LabOrder', labOrder.id);
+    await createAuditLog(req as any, req.user!.userId, 'CREATE_LAB_ORDER', 'LabOrder', labOrder.id);
     res.status(201).json({ status: 'success', data: labOrder });
   } catch (error: any) {
     if (error instanceof z.ZodError) return res.status(400).json({ status: 'error', errors: error.issues });
@@ -31,17 +26,10 @@ export const createLabOrder = async (req: AuthRequest, res: Response) => {
   }
 };
 
-export const getLabOrders = async (req: AuthRequest, res: Response) => {
+export const getLabOrders = async (req: Request, res: Response) => {
   try {
     const orders = await prisma.labOrder.findMany({
-      include: {
-        encounter: {
-          include: {
-            patient: { include: { user: true } },
-            doctor: { include: { user: true } },
-          }
-        }
-      },
+      include: { encounter: { include: { patient: { include: { user: true } }, doctor: { include: { user: true } } } } },
       orderBy: { orderedAt: 'desc' },
     });
     res.status(200).json({ status: 'success', data: orders });
@@ -58,7 +46,7 @@ const submitLabResultSchema = z.object({
   isAbnormal: z.boolean().optional(),
 });
 
-export const submitLabResult = async (req: AuthRequest, res: Response) => {
+export const submitLabResult = async (req: Request, res: Response) => {
   try {
     const data = submitLabResultSchema.parse(req.body);
     const labOrder = await prisma.labOrder.findUnique({ where: { id: data.labOrderId } });
@@ -75,15 +63,11 @@ export const submitLabResult = async (req: AuthRequest, res: Response) => {
         },
       });
 
-      await tx.labOrder.update({
-        where: { id: data.labOrderId },
-        data: { status: 'COMPLETED', completedAt: new Date() },
-      });
-
+      await tx.labOrder.update({ where: { id: data.labOrderId }, data: { status: 'COMPLETED', completedAt: new Date() } });
       return labResult;
     });
 
-    await createAuditLog(req, req.user!.userId, 'SUBMIT_LAB_RESULT', 'LabOrder', data.labOrderId);
+    await createAuditLog(req as any, req.user!.userId, 'SUBMIT_LAB_RESULT', 'LabOrder', data.labOrderId);
     res.status(201).json({ status: 'success', message: 'Lab result saved', data: result });
   } catch (error: any) {
     if (error instanceof z.ZodError) return res.status(400).json({ status: 'error', errors: error.issues });
@@ -91,20 +75,13 @@ export const submitLabResult = async (req: AuthRequest, res: Response) => {
   }
 };
 
-export const getFhirPatient = async (req: AuthRequest, res: Response) => {
+export const getFhirPatient = async (req: Request, res: Response) => {
   try {
-    // Yahan Type Casting (as string) add ki gayi hai
-    const patientId = req.params.id as string; 
-
-    const patient = await prisma.patient.findUnique({
-      where: { id: patientId },
-      include: { user: true },
-    });
-
+    const patientId = req.params.id as string;
+    const patient = await prisma.patient.findUnique({ where: { id: patientId }, include: { user: true } });
     if (!patient) return res.status(404).json({ status: 'error', message: 'Patient not found' });
 
     const user: any = (patient as any).user;
-
     const fhirPatient = {
       resourceType: "Patient",
       id: patient.id,
