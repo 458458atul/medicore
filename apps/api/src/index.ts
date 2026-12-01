@@ -15,16 +15,12 @@ import { createInvoice } from './modules/billing.controller';
 dotenv.config();
 
 const app = express();
-
 const PORT = process.env.PORT || process.env.API_PORT || 5000;
+
 // Middleware
 app.use(cors());
 app.use(express.json());
 
-// Swagger API Documentation (Route: /docs)
-// Swagger API Documentation
-const swaggerDocument = YAML.load(path.join(__dirname, '../../../docs/openapi.yaml'));
-app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 // Health Check Route
 app.get('/api/v1/health', (req: Request, res: Response) => {
   res.status(200).json({
@@ -75,8 +71,7 @@ app.use((req: Request, res: Response) => {
 });
 
 // Start Server
-app.listen(PORT,'0.0.0.0', () => {
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 MediCore API Server running on http://localhost:${PORT}`);
-  console.log(`📚 API Docs available at http://localhost:${PORT}/docs`);
   console.log(`🏥 Health check: http://localhost:${PORT}/api/v1/health`);
 });
