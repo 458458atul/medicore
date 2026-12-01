@@ -15,7 +15,7 @@ import { createInvoice } from './modules/billing.controller';
 dotenv.config();
 
 const app = express();
-const PORT = process.env.PORT || process.env.API_PORT || 5000;
+const PORT = process.env.PORT || 10000;
 
 // Middleware
 app.use(cors());
