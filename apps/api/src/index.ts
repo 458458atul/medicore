@@ -1,9 +1,6 @@
 import express, { Request, Response } from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
-import swaggerUi from 'swagger-ui-express';
-import YAML from 'yamljs';
-import path from 'path';
 
 // Controllers
 import { registerPatient, getMyProfile } from './modules/patient.controller';
@@ -25,9 +22,9 @@ app.use(cors());
 app.use(express.json());
 
 // Swagger API Documentation (Route: /docs)
+// Swagger API Documentation
 const swaggerDocument = YAML.load(path.join(__dirname, '../../../docs/openapi.yaml'));
 app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
-
 // Health Check Route
 app.get('/api/v1/health', (req: Request, res: Response) => {
   res.status(200).json({
