@@ -1,0 +1,3 @@
+# MediCore services — to be configured in later steps
+version: "3.9"
+services: {}
