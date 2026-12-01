@@ -1,0 +1,235 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+datasource db {
+  provider = "postgresql"
+}
+
+// --- ENUMS ---
+enum Role {
+  PATIENT
+  RECEPTIONIST
+  DOCTOR
+  NURSE
+  LAB_TECHNICIAN
+  BILLING_OFFICER
+  ADMIN
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  CHECKED_IN
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum LabOrderStatus {
+  PENDING
+  COLLECTED
+  PROCESSING
+  COMPLETED
+  CANCELLED
+}
+
+enum InvoiceStatus {
+  DRAFT
+  ISSUED
+  PAID
+  VOID
+}
+
+// --- USERS & STAFF ---
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  role         Role
+  firstName    String
+  lastName     String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  patientProfile Patient?
+  doctorProfile  Doctor?
+
+  @@map("users")
+}
+
+model Department {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  createdAt DateTime @default(now())
+
+  doctors   Doctor[]
+
+  @@map("departments")
+}
+
+model Doctor {
+  id           String @id @default(uuid())
+  userId       String @unique
+  departmentId String
+  licenseNumber String @unique
+  specialty    String
+
+  user         User       @relation(fields: [userId], references: [id])
+  department   Department @relation(fields: [departmentId], references: [id])
+  appointments Appointment[]
+  encounters   Encounter[]
+
+  @@map("doctors")
+}
+
+// --- PATIENTS ---
+model Patient {
+  id             String   @id @default(uuid())
+  userId         String   @unique
+  dateOfBirth    DateTime
+  gender         String
+  phone          String
+  address        String?
+  emergencyContact String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user           User     @relation(fields: [userId], references: [id])
+  appointments   Appointment[]
+  encounters     Encounter[]
+  consents       Consent[]
+
+  @@map("patients")
+}
+
+// --- APPOINTMENTS ---
+model Appointment {
+  id           String            @id @default(uuid())
+  patientId    String
+  doctorId     String
+  startTime    DateTime
+  endTime      DateTime
+  status       AppointmentStatus @default(SCHEDULED)
+  reason       String?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  patient      Patient           @relation(fields: [patientId], references: [id])
+  doctor       Doctor            @relation(fields: [doctorId], references: [id])
+  encounter    Encounter?
+
+  @@index([doctorId, startTime])
+  @@map("appointments")
+}
+
+// --- ENCOUNTERS & CLINICAL ---
+model Encounter {
+  id            String   @id @default(uuid())
+  appointmentId String   @unique
+  patientId     String
+  doctorId      String
+  notes         String?
+  createdAt     DateTime @default(now())
+
+  appointment   Appointment @relation(fields: [appointmentId], references: [id])
+  patient       Patient     @relation(fields: [patientId], references: [id])
+  doctor        Doctor      @relation(fields: [doctorId], references: [id])
+  diagnoses     Diagnosis[]
+  prescriptions Prescription[]
+  labOrders     LabOrder[]
+
+  @@map("encounters")
+}
+
+model Diagnosis {
+  id          String   @id @default(uuid())
+  encounterId String
+  icdCode     String
+  description String
+  createdAt   DateTime @default(now())
+
+  encounter   Encounter @relation(fields: [encounterId], references: [id])
+
+  @@map("diagnoses")
+}
+
+model Prescription {
+  id          String   @id @default(uuid())
+  encounterId String
+  medication  String
+  dosage      String
+  frequency   String
+  duration    String
+  createdAt   DateTime @default(now())
+
+  encounter   Encounter @relation(fields: [encounterId], references: [id])
+
+  @@map("prescriptions")
+}
+
+// --- LABORATORY ---
+model LabOrder {
+  id          String         @id @default(uuid())
+  encounterId String
+  testName    String
+  status      LabOrderStatus @default(PENDING)
+  orderedAt   DateTime       @default(now())
+  completedAt DateTime?
+
+  encounter   Encounter   @relation(fields: [encounterId], references: [id])
+  results     LabResult[]
+
+  @@map("lab_orders")
+}
+
+model LabResult {
+  id         String   @id @default(uuid())
+  labOrderId String
+  value      String
+  unit       String
+  referenceRange String
+  isAbnormal Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  labOrder   LabOrder @relation(fields: [labOrderId], references: [id])
+
+  @@map("lab_results")
+}
+
+// --- BILLING ---
+model Invoice {
+  id          String        @id @default(uuid())
+  patientId   String
+  encounterId String?       @unique
+  totalAmount Float
+  status      InvoiceStatus @default(DRAFT)
+  createdAt   DateTime      @default(now())
+
+  @@map("invoices")
+}
+
+// --- CONSENT & AUDIT ---
+model Consent {
+  id        String   @id @default(uuid())
+  patientId String
+  type      String
+  granted   Boolean
+  signedAt  DateTime @default(now())
+  expiresAt DateTime?
+
+  patient   Patient  @relation(fields: [patientId], references: [id])
+
+  @@map("consents")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  userId     String
+  action     String
+  entityType String
+  entityId   String
+  timestamp  DateTime @default(now())
+  ipAddress  String?
+
+  @@map("audit_logs")
+}
