@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import axios from 'axios';
 
 interface Appointment {
@@ -64,9 +65,17 @@ export default function AdminDashboard() {
       <div className="max-w-6xl mx-auto">
         <div className="flex justify-between items-center mb-6">
           <h1 className="text-3xl font-bold text-gray-800">Admin Dashboard</h1>
-          <button onClick={handleLogout} className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">
-            Logout
-          </button>
+          <div className="flex gap-4">
+            <Link href="/admin-dashboard/doctors" className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
+              + Add Doctor
+            </Link>
+            <Link href="/admin-dashboard/book" className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+              + Book Appointment
+            </Link>
+            <button onClick={handleLogout} className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">
+              Logout
+            </button>
+          </div>
         </div>
 
         {error && <div className="bg-red-100 text-red-700 p-3 rounded mb-4">{error}</div>}

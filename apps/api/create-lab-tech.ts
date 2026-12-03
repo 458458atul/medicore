@@ -5,7 +5,8 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-const connectionString = process.env.DATABASE_URL!;
+const connectionString = "postgresql://neondb_owner:npg_r7sJgWj3RZTY@ep-shy-truth-bixws7if-pooler.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=require"; 
+
 const adapter = new PrismaPg({ connectionString });
 const prisma = new PrismaClient({ adapter });
 

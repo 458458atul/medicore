@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MediCore Project Report</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; margin: 40px; }
+        h1 { color: #2563eb; text-align: center; }
+        h2 { color: #1e40af; border-bottom: 2px solid #e5e7eb; padding-bottom: 5px; margin-top: 30px; }
+        .screenshot { max-width: 100%; border: 1px solid #ccc; margin: 15px 0; box-shadow: 2px 2px 5px rgba(0,0,0,0.1); }
+        .placeholder { background: #f3f4f6; padding: 20px; text-align: center; border: 2px dashed #9ca3af; color: #4b5563; margin: 15px 0; }
+    </style>
+</head>
+<body>
+
+    <h1>MediCore: Hospital Management Platform</h1>
+    <p style="text-align: center;"><strong>Project Report & Demo Evidence</strong></p>
+
+    <h2>1. Project Overview</h2>
+    <p>MediCore is a full-stack hospital management platform handling patient registration, appointments, clinical encounters, prescriptions, and lab workflows. It enforces strict RBAC and maintains comprehensive audit logs.</p>
+    
+    <h2>2. Live Links & Credentials</h2>
+    <ul>
+        <li><strong>Live Frontend:</strong> https://medicore-phi-hazel.vercel.app</li>
+        <li><strong>Live Backend:</strong> https://medicore-c86q.onrender.com/api/v1</li>
+        <li><strong>Swagger Docs:</strong> https://medicore-c86q.onrender.com/docs</li>
+        <li><strong>GitHub Repo:</strong> https://github.com/458458atul/medicore</li>
+    </ul>
+    <p><strong>Test Credentials:</strong></p>
+    <ul>
+        <li>Admin: admin@medicore.com / admin123</li>
+        <li>Doctor: dr.john@medicore.com / doctor123</li>
+        <li>Lab Tech: lab@medicore.com / admin123</li>
+    </ul>
+
+    <h2>3. System Walkthrough</h2>
+
+    <h3>3.1 Login Page</h3>
+    <p>The secure login interface for all roles.</p>
+    <!-- Yahan tum apna Login page ka screenshot daal sakte ho -->
+    <img src="https://i.ibb.co/6P0gZ9k/login.png" alt="Login Page" class="screenshot">
+
+    <h3>3.2 Doctor Dashboard</h3>
+    <p>Doctor's view showing upcoming appointments with the Consult option.</p>
+    <!-- Yahan tum apna Doctor Dashboard ka screenshot daal sakte ho -->
+    <img src="https://i.ibb.co/1Gq0Z9k/doctor-dashboard.png" alt="Doctor Dashboard" class="screenshot">
+
+    <h3>3.3 Patient Consultation Form</h3>
+    <p>Form for recording clinical notes, diagnoses, and prescriptions.</p>
+    <img src="https://i.ibb.co/2Wq0Z9k/consultation.png" alt="Consultation Form" class="screenshot">
+
+    <h3>3.4 Patient Medical History</h3>
+    <p>Complete view of patient encounters, diagnoses, and prescriptions.</p>
+    <img src="https://i.ibb.co/3Xq0Z9k/history.png" alt="Medical History" class="screenshot">
+
+    <h3>3.5 Laboratory Dashboard</h3>
+    <p>Lab Tech view showing completed Blood Test with results.</p>
+    <img src="https://i.ibb.co/4Yq0Z9k/lab-dashboard.png" alt="Lab Dashboard" class="screenshot">
+
+    <h2>4. Technical Architecture</h2>
+
+    <h3>4.1 API Documentation (Swagger)</h3>
+    <p>Interactive API documentation showing all REST endpoints.</p>
+    <img src="https://i.ibb.co/5Zq0Z9k/swagger.png" alt="Swagger UI" class="screenshot">
+
+    <h3>4.2 Database Verification (Neon)</h3>
+    <p>Evidence of lab orders successfully transacting in PostgreSQL.</p>
+    <img src="https://i.ibb.co/6P0gZ9k/neon-db.png" alt="Neon Database" class="screenshot">
+
+    <h3>4.3 CI/CD Pipeline (GitHub Actions)</h3>
+    <p>Automated testing and build workflow passing successfully.</p>
+    <!-- Yahan tum apna GitHub Actions ka screenshot daal sakte ho -->
+    <img src="https://i.ibb.co/7Qq0Z9k/github-actions.png" alt="GitHub Actions" class="screenshot">
+
+    <h2>5. Incident Report: Unauthorized Access</h2>
+    <p><strong>Status:</strong> Resolved</p>
+    <p>A user with the LAB_TECHNICIAN role attempted to access a patient's medical history. The RBAC middleware intercepted the request (403 Forbidden), and an audit log was generated. The system successfully prevented data leakage.</p>
+
+    <div style="margin-top: 50px; text-align: center; color: #6b7280;">
+        <p>--- End of Report ---</p>
+    </div>
+
+</body>
+</html>

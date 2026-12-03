@@ -129,3 +129,14 @@ export const getMyProfile = async (req: any, res: Response) => {
     });
   }
 };
+
+export const getAllPatients = async (req: Request, res: Response) => {
+  try {
+    const patients = await prisma.patient.findMany({
+      include: { user: true },
+    });
+    res.status(200).json({ status: 'success', data: patients });
+  } catch (error) {
+    res.status(500).json({ status: 'error', message: 'Internal server error' });
+  }
+};

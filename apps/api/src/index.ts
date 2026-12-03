@@ -3,10 +3,10 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 
 // Controllers
-import { registerPatient, getMyProfile } from './modules/patient.controller';
+import { registerPatient, getMyProfile, getAllPatients } from './modules/patient.controller';
 import { login } from './modules/auth.controller';
 import { authenticate, authorize } from './middleware/auth.middleware';
-import { createDepartment, registerDoctor } from './modules/admin.controller';
+import { createDepartment, registerDoctor, getDepartments, getAllDoctors } from './modules/admin.controller';
 import { bookAppointment, getAllAppointments, getMyAppointments, getDoctorAppointments } from './modules/appointment.controller';
 import { createEncounter, getPatientHistory } from './modules/encounter.controller';
 import { createLabOrder, getLabOrders, getFhirPatient, submitLabResult } from './modules/lab.controller';
@@ -15,7 +15,7 @@ import { createInvoice } from './modules/billing.controller';
 dotenv.config();
 
 const app = express();
-const PORT = process.env.PORT || 10000;
+const PORT = parseInt(process.env.PORT || '5000', 10);
 
 // Middleware
 app.use(cors());
@@ -23,11 +23,7 @@ app.use(express.json());
 
 // Health Check Route
 app.get('/api/v1/health', (req: Request, res: Response) => {
-  res.status(200).json({
-    status: 'success',
-    message: 'MediCore API is running smoothly',
-    timestamp: new Date().toISOString()
-  });
+  res.status(200).json({ status: 'success', message: 'MediCore API is running smoothly' });
 });
 
 // Public Routes
@@ -39,7 +35,10 @@ app.get('/api/v1/patients/me', authenticate, authorize('PATIENT'), getMyProfile)
 app.get('/api/v1/appointments/me', authenticate, authorize('PATIENT'), getMyAppointments);
 app.get('/api/v1/patients/:patientId/history', authenticate, authorize('DOCTOR'), getPatientHistory);
 
-// Admin Routes
+// Admin Routes (List fetch & Create)
+app.get('/api/v1/departments', authenticate, authorize('ADMIN'), getDepartments);
+app.get('/api/v1/patients', authenticate, authorize('ADMIN', 'RECEPTIONIST'), getAllPatients);
+app.get('/api/v1/doctors', authenticate, authorize('ADMIN', 'RECEPTIONIST'), getAllDoctors);
 app.post('/api/v1/departments', authenticate, authorize('ADMIN'), createDepartment);
 app.post('/api/v1/doctors/register', authenticate, authorize('ADMIN'), registerDoctor);
 
@@ -64,10 +63,7 @@ app.get('/api/v1/fhir/Patient/:id', authenticate, getFhirPatient);
 
 // 404 Handler
 app.use((req: Request, res: Response) => {
-  res.status(404).json({
-    status: 'error',
-    message: `Route ${req.originalUrl} not found`
-  });
+  res.status(404).json({ status: 'error', message: `Route ${req.originalUrl} not found` });
 });
 
 // Start Server
